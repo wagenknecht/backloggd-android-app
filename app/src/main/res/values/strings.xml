@@ -71,6 +71,9 @@
     <string name="theme_oled">OLED</string>
     <string name="theme_oled_backloggd">OLED Pink</string>
     <string name="theme_green">Forest</string>
+    <string name="pref_category_privacy">Privacy</string>
+    <string name="pref_block_ads_title">Block Ads</string>
+    <string name="pref_block_ads_summary">Hides ads and stops ad and analytics trackers from loading.</string>
     <string name="pref_category_notifications">Backloggd Notifications</string>
     <string name="pref_notification_interval_title">Notification Interval</string>
     <string name="pref_notification_interval_summary">How often to check for new notifications? Each check marks them as read on Backloggd.</string>

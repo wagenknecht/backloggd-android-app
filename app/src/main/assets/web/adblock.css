@@ -1,0 +1,10 @@
+/* The ad slots Backloggd leaves for Venatus. AdBlocker keeps their scripts from loading, so they
+   would only stay behind as empty gaps. */
+.prosper-adframe {
+    display: none !important;
+}
+
+/* Each slot sits alone in a Bootstrap row whose margins would remain. */
+.row:has(> .col > .prosper-adframe:only-child) {
+    display: none !important;
+}

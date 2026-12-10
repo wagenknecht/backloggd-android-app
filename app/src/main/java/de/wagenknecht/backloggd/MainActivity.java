@@ -32,6 +32,7 @@ import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
@@ -66,6 +67,7 @@ import java.util.Map;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
+import de.wagenknecht.backloggd.util.AdBlocker;
 import de.wagenknecht.backloggd.util.AppTheme;
 import de.wagenknecht.backloggd.util.BackloggdUrls;
 import de.wagenknecht.backloggd.util.PageScripts;
@@ -130,6 +132,8 @@ public class MainActivity extends AppCompatActivity {
     private PageScripts scripts;
     /** The theme this activity was created with; a different one in the settings recreates it. */
     private String appliedTheme;
+    /** Whether this activity blocks ads; a change in the settings recreates it, like the theme. */
+    private boolean blockAds;
 
     /**
      * What the page may tell the app. Every frame sees it, ads included, so it only ever takes
@@ -186,7 +190,8 @@ public class MainActivity extends AppCompatActivity {
                 () -> !firstPageShown && SystemClock.uptimeMillis() < splashUntil);
         SystemBars.blendIn(this);
         setContentView(R.layout.activity_main);
-        scripts = PageScripts.load(this);
+        blockAds = AdBlocker.isEnabled(this);
+        scripts = PageScripts.load(this, blockAds);
 
         myWeb = findViewById(R.id.myWeb);
         errorLayout = findViewById(R.id.errorLayout);
@@ -248,6 +253,15 @@ public class MainActivity extends AppCompatActivity {
 
                 openExternally(uri);
                 return true;
+            }
+
+            /** Runs on a WebView thread for every request of every frame, main frame included. */
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                if (blockAds && AdBlocker.isBlockedHost(request.getUrl().getHost())) {
+                    return AdBlocker.emptyResponse();
+                }
+                return super.shouldInterceptRequest(view, request);
             }
 
             @Override
@@ -400,11 +414,11 @@ public class MainActivity extends AppCompatActivity {
         myWeb.loadUrl(BackloggdUrls.isSafeToLoad(url) ? url : BACKLOGGD_URL);
     }
 
-    /** Back from the app settings, where the theme may have changed. */
+    /** Back from the app settings, where the theme or ad blocking may have changed. */
     @Override
     protected void onRestart() {
         super.onRestart();
-        if (!appliedTheme.equals(AppTheme.get(this))) {
+        if (!appliedTheme.equals(AppTheme.get(this)) || blockAds != AdBlocker.isEnabled(this)) {
             recreate();
         }
     }

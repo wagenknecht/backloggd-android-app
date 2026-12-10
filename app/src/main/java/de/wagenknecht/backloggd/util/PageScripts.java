@@ -18,7 +18,10 @@ import java.nio.charset.StandardCharsets;
  */
 public final class PageScripts {
 
-    /** Adds app.css, and the stylesheets of the picked app theme, to the page, once per page. */
+    /**
+     * Adds app.css, the stylesheets of the picked app theme and, with ad blocking on, adblock.css
+     * to the page, once per page.
+     */
     public final String injectStyle;
     public final String search;
     public final String logGame;
@@ -27,11 +30,14 @@ public final class PageScripts {
     /** Evaluates to the saved username on the settings page, or null. */
     public final String readUsername;
 
-    private PageScripts(Context context) throws IOException {
+    private PageScripts(Context context, boolean blockAds) throws IOException {
         String css = read(context, "web/app.css");
         // The theme only changes in the settings, and MainActivity comes back recreated from there.
         for (String stylesheet : AppTheme.webStylesheets(context)) {
             css += "\n" + read(context, stylesheet);
+        }
+        if (blockAds) {
+            css += "\n" + read(context, "web/adblock.css");
         }
         injectStyle = "(function(){"
                 + "if(document.getElementById('app-injected-style'))return;"
@@ -48,9 +54,9 @@ public final class PageScripts {
 
     /** Reads all scripts; they are a few kilobytes and part of the APK, so this is quick. */
     @NonNull
-    public static PageScripts load(@NonNull Context context) {
+    public static PageScripts load(@NonNull Context context, boolean blockAds) {
         try {
-            return new PageScripts(context);
+            return new PageScripts(context, blockAds);
         } catch (IOException e) {
             // The files ship inside the APK; missing ones are a build mistake, not a runtime state.
             throw new IllegalStateException("Page scripts are missing from the APK.", e);

@@ -17,6 +17,19 @@
 
     <PreferenceCategory
         app:iconSpaceReserved="false"
+        app:title="@string/pref_category_privacy">
+
+        <SwitchPreferenceCompat
+            app:iconSpaceReserved="false"
+            app:key="block_ads"
+            app:title="@string/pref_block_ads_title"
+            app:summary="@string/pref_block_ads_summary"
+            app:defaultValue="true" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
         app:title="@string/pref_category_notifications">
 
         <ListPreference
